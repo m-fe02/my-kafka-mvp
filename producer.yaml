@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-producer
+  namespace: kafka-dev
+  labels:
+    app: order-producer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-producer
+  template:
+    metadata:
+      labels:
+        app: order-producer
+    spec:
+      containers:
+        - name: producer
+          image: quay.io/strimzi-examples/java-kafka-producer:latest
+          env:
+            - name: BOOTSTRAP_SERVERS
+              value: "my-cluster-kafka-bootstrap:9092"
+            - name: TOPIC
+              value: "orders.created"
+            - name: DELAY_MS
+              value: "2000"
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: MESSAGE
+              value: "{\"event\": \"order_created\", \"source\": \"crc-mvp\"}"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"

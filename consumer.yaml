@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-consumer
+  namespace: kafka-dev
+  labels:
+    app: inventory-consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-consumer
+  template:
+    metadata:
+      labels:
+        app: inventory-consumer
+    spec:
+      containers:
+        - name: consumer
+          image: quay.io/strimzi-examples/java-kafka-consumer:latest
+          env:
+            - name: BOOTSTRAP_SERVERS
+              value: "my-cluster-kafka-bootstrap:9092"
+            - name: TOPIC
+              value: "orders.created"
+            - name: GROUP_ID
+              value: "inventory-group"
+            - name: LOG_LEVEL
+              value: "INFO"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
