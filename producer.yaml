@@ -17,22 +17,22 @@ spec:
     spec:
       containers:
         - name: producer
-          image: quay.io/strimzi-examples/java-kafka-producer:latest
-          env:
-            - name: BOOTSTRAP_SERVERS
-              value: "my-cluster-kafka-bootstrap:9092"
-            - name: TOPIC
-              value: "orders.created"
-            - name: DELAY_MS
-              value: "2000"
-            - name: LOG_LEVEL
-              value: "INFO"
-            - name: MESSAGE
-              value: "{\"event\": \"order_created\", \"source\": \"crc-mvp\"}"
+          image: registry.redhat.io/amq-streams/kafka-42-rhel9@sha256:2b26e3805e981e090c7750f66a93cce2f17e8aa6cb9be38081a794e8ee68c935
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              i=1
+              while true; do
+                echo "{\"orderId\": $i, \"item\": \"thinkpad-x1\", \"status\": \"created\"}"
+                i=$((i+1))
+                sleep 2
+              done | bin/kafka-console-producer.sh --bootstrap-server my-cluster-kafka-bootstrap:9092 --topic orders.created
           resources:
             requests:
-              memory: "128Mi"
+              memory: "256Mi"
               cpu: "100m"
             limits:
-              memory: "256Mi"
+              memory: "512Mi"
               cpu: "500m"

@@ -17,20 +17,17 @@ spec:
     spec:
       containers:
         - name: consumer
-          image: quay.io/strimzi-examples/java-kafka-consumer:latest
-          env:
-            - name: BOOTSTRAP_SERVERS
-              value: "my-cluster-kafka-bootstrap:9092"
-            - name: TOPIC
-              value: "orders.created"
-            - name: GROUP_ID
-              value: "inventory-group"
-            - name: LOG_LEVEL
-              value: "INFO"
+          image: registry.redhat.io/amq-streams/kafka-42-rhel9@sha256:2b26e3805e981e090c7750f66a93cce2f17e8aa6cb9be38081a794e8ee68c935
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              bin/kafka-console-consumer.sh                 --bootstrap-server my-cluster-kafka-bootstrap:9092                 --topic orders.created                 --group inventory-group                 --from-beginning
           resources:
             requests:
-              memory: "128Mi"
+              memory: "256Mi"
               cpu: "100m"
             limits:
-              memory: "256Mi"
+              memory: "512Mi"
               cpu: "500m"
